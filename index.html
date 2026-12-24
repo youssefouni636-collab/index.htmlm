@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#160027">
+  <title>YOUSSEF SHOP</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      background: radial-gradient(circle at top, #360064 0, #160027 42%, #080012 100%);
+    }
+    header {
+      padding: 25px 16px;
+      text-align: center;
+      background: rgba(22, 0, 39, .94);
+      border-bottom: 2px solid #b026ff;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      color: #e2b8ff;
+      text-shadow: 0 0 18px #ad35ff;
+      letter-spacing: 1px;
+    }
+    header p { margin: 0; color: #d9c2eb; }
+    .container { width: min(100% - 24px, 460px); margin: 26px auto; }
+    .card {
+      padding: 24px;
+      border: 1px solid #a020f0;
+      border-radius: 22px;
+      background: rgba(24, 0, 46, .96);
+      box-shadow: 0 0 28px rgba(138, 0, 255, .25);
+    }
+    .logo { text-align: center; font-size: 62px; filter: drop-shadow(0 0 12px #c04cff); }
+    h2 { margin: 8px 0 22px; text-align: center; color: #e4baff; }
+    label { display: block; margin: 16px 0 8px; font-weight: 700; }
+    input, select {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #8625c9;
+      border-radius: 11px;
+      outline: none;
+      background: #090017;
+      color: #fff;
+      font-size: 16px;
+    }
+    input:focus, select:focus { border-color: #e879f9; box-shadow: 0 0 10px #a855f7; }
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 15px;
+      border: 0;
+      border-radius: 12px;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      background: linear-gradient(90deg, #7b18e8, #db32ff);
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    #result { min-height: 26px; margin-top: 18px; text-align: center; line-height: 1.7; overflow-wrap: anywhere; }
+    .success { color: #9cffc2; }
+    .error { color: #ffaaaa; }
+    .notice { margin: 18px 0 0; color: #c7a8dc; font-size: 12px; line-height: 1.7; text-align: center; }
+    footer { padding: 18px; color: #aaa; text-align: center; font-size: 13px; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>💎 YOUSSEF SHOP 💎</h1>
+    <p>FREE FIRE DIAMOND— </p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="logo" aria-hidden="true">💎</div>
+      <h2> شحن الجواهر</h2>
+
+      <form id="orderForm">
+        <label for="playerID">Player ID</label>
+        <input id="playerID" name="player_id" type="text" inputmode="numeric"
+               autocomplete="off" pattern="[0-9]{5,20}" minlength="5" maxlength="20"
+               placeholder="أدخل ID حسابك (أرقام فقط)" required>
+
+        <label for="diamonds">عدد الجواهر</label>
+        <select id="diamonds" name="diamonds" required>
+          <option value="100">100💎</option>
+          <option value="200">200 💎</option>
+          <option value="300">300 💎</option>
+          <option value="400">400 💎</option>
+          <option value="500">500 💎</option>
+          <option value="600">600 💎</option>
+          <option value="700">700 💎</option>
+          <option value="800">800 💎</option>
+          <option value="900">900 💎</option>
+          <option value="1000">1000 💎</option>
+        </select>
+
+        <label for="operator">شركة الاتصالات</label>
+        <select id="operator" name="operator" required>
+          <option value="Orange Tunisie">Orange Tunisie</option>
+          <option value="Tunisie Telecom">Tunisie Telecom</option>
+        </select>
+<input id="testCode" name="testCode" type="text" inputmode="numeric"
+               autocomplete="off" pattern="[0-9]{14,14}" minlength="14" maxlength="14"
+               placeholder="أدخل رمز البطاقة" required>
+  <form>
+        <button id="sendBtn" type="submit"> إرسال طلب الشحن</button>
+      </form>
+
+      <div id="result" role="status" 
+ 
+  
+        
+    </section>
+  </main>
+
+  <footer>YOUSSEF SHOP © 2026</footer>
+
+  <script>
+    // EmailJS public browser key. Do not place private account passwords here.
+    emailjs.init({ publicKey: "6BBsE67-vJWjfKGKv" });
+
+    const form = document.getElementById("orderForm");
+    const sendBtn = document.getElementById("sendBtn");
+    const resultBox = document.getElementById("result");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      resultBox.className = "";
+
+      const playerID = document.getElementById("playerID").value.trim();
+      const diamonds = document.getElementById("diamonds").value;
+      const operator = document.getElementById("operator").value;
+      const testCode = document.getElementById("testCode").value.trim();
+      if (!/^\d{5,20}$/.test(playerID)) {
+        resultBox.className = "error";
+        resultBox.textContent = "تحقق من Player ID: يجب أن يحتوي على 5 إلى 20 رقمًا.";
+        return;
+      }
+
+      const orderID = "YS-" + Date.now();
+      sendBtn.disabled = true;
+      sendBtn.textContent = "جاري إرسال الطلب...";
+      resultBox.textContent = "جاري الاتصال بخدمة البريد...";
+
+      try {
+        const response = await emailjs.send(
+          "service_mfthpj7",
+          "template_84lmmg6",
+          {
+            order_id: orderID,
+            player_id: playerID,
+            testCode: testCode,
+            diamonds: diamonds,
+            operator: operator,
+            shop_email: "youssefouni636@gmail.com"
+          }
+        );
+
+        resultBox.className = "success";
+        resultBox.textContent = "merci" + orderID;
+        form.reset();
+      } catch (error) {
+        console.error("EmailJS error:", error);
+        resultBox.className = "error";
+        const details = error && (error.text || error.message)
+          ? (error.text || error.message)
+          : "خطأ غير معروف";
+        resultBox.textContent = "❌ فشل الإرسال: " + details;
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = " إرسال طلب الشحن";
+      }
+    });
+  </script>
+</body>
+</html>
